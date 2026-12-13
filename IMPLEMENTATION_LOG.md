@@ -178,3 +178,45 @@
 
 ---
 
+### Entry 007: 2026-12-13 — Multi-Repo GitHub Architecture & Push (Premk2409)
+* **Author:** Gemini CLI Agent
+* **Scope:** Multi-Repository Version Control & GitHub Actions CI/CD Setup
+* **Actions Taken & Files Created / Modified:**
+  1. **Created 5 GitHub Repositories under `Premk2409`**:
+     - `stars-pricing-api`: Spring Boot 4 REST API & Precedence Engine
+     - `stars-pricing-ui`: Vue 3 / Vite / TypeScript Frontend Application
+     - `stars-pricing-ingestion`: Pull-based BigQuery Ingestion Microservice
+     - `stars-pricing-test`: Playwright TypeScript End-to-End Test Suite
+     - `stars-pricing-platform`: Platform Architecture, Docker Compose, & DevOps Specs
+  2. **Project Hygiene & Configuration**:
+     - Created independent `.gitignore` in each folder (`target/`, `node_modules/`, `dist/`, `.DS_Store`).
+     - Created individual `README.md` landing docs in each repository.
+     - Created GitHub Actions CI/CD workflows (`.github/workflows/ci-cd.yml`) targeting GCP `stella-upm-proj`.
+  3. **Git Initialization & Remote Sync**:
+     - Initialized independent git histories with user identity `Premk2409`.
+     - Successfully pushed branch `main` to all 5 GitHub repositories using fine-grained token authentication.
+     - Confirmed clean origin URLs (`https://github.com/Premk2409/<repo>.git`) without credentials saved to disk.
+* **Verification / Status:** All 5 repositories are live on GitHub. Ready for Phase 2: GCP infrastructure setup in `stella-upm-proj`.
+
+---
+
+### Entry 008: 2026-12-13 — Centralized Ingestion Control from Pricing REST API
+* **Author:** Gemini CLI Agent
+* **Scope:** Microservice Orchestration & Ingestion Monitoring
+* **Actions Taken & Files Created / Modified:**
+  1. **Created `AdminIngestionController.java` (`stars_pricing_api`)**:
+     - `POST /api/v1/admin/ingestion/trigger`: Dispatches pull ingestion run (`INCREMENTAL`, `FULL`, or `PILOT`) to the ingestion service via Spring `RestClient`.
+     - `GET /api/v1/admin/ingestion/status`: Queries active datasets, last successful watermarks, and recent runs directly from Cloud SQL PostgreSQL.
+     - `GET /api/v1/admin/ingestion/runs`: Returns paginated historical ingestion runs with row counts and durations.
+     - `GET /api/v1/admin/ingestion/runs/{runId}`: Returns detailed run metrics and error breakdown from `ingestion_errors`.
+  2. **Configured `application.yml`**: Added `pricing.ingestion.service-url: ${INGESTION_SERVICE_URL:http://localhost:8081}`.
+  3. **Updated Frontend Client (`stars_pricing_ui`)**: Added `getIngestionStatus()` and `triggerIngestion()` to `pricingApi.ts`.
+  4. **Pushed to GitHub**: Synced changes to `Premk2409/stars-pricing-api` and `Premk2409/stars-pricing-ui`.
+* **Verification & Test Results:**
+  - `mvn test` in `stars_pricing_api`: BUILD SUCCESS (all 6 unit & web slice tests passed).
+  - `npm run build` in `stars_pricing_ui`: BUILD SUCCESS (type check and production bundle passed in 812ms).
+
+---
+
+
+
