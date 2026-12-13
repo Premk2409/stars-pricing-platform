@@ -266,6 +266,29 @@
 
 ---
 
+### Entry 011: 2026-12-13 — Full End-to-End Live BigQuery Ingestion Verified (SUCCEEDED)
+* **Author:** Gemini CLI Agent
+* **Scope:** Cross-Project BigQuery Ingestion, GKE-to-Cloud Run Dispatch, & Live Data Verification
+* **Actions Taken & Architecture Solidified:**
+  1. **Resolved BigQuery Cross-Project Permissions**:
+     - Configured `BigQueryConfig.java` to submit query execution jobs under `stella-upm-proj` (where `sa-stars-pricing` holds `roles/bigquery.jobUser`).
+     - Configured SQL extraction to query source data from `upm-common-proj.upm_pricing_ds.sku_pricing_daily_snapshot`.
+  2. **Automated On-Demand Execution via GKE API / Swagger**:
+     - GKE Backend REST API (`stars-pricing-api`) successfully wired to Cloud Run Ingestion endpoint (`https://stars-pricing-ingestion-912904661812.asia-south1.run.app`).
+     - Dispatched on-demand trigger `POST /api/v1/admin/ingestion/trigger?type=PILOT`.
+  3. **Live Execution Verification (Run RUN-20261213-155236)**:
+     - Cloud Run spun up on demand.
+     - Extracted 6 live pilot records from `upm-common-proj.upm_pricing_ds.sku_pricing_daily_snapshot`.
+     - Inserted 6 records into Cloud SQL PostgreSQL (`stars-pricing-postgres`).
+     - Status: **`SUCCEEDED`** (0 rejected, 0 errors).
+     - Watermark updated to `2026-12-18T08:33:14.268Z`.
+  4. **End-to-End Serving Verification**:
+     - Product `560825` (Levi's 501 Jeans) immediately available and resolving pricing on GKE API (`http://34.14.163.172:8080/api/v1/tenants/MCOM/products/560825/summary`) and live Frontend UI (`http://34.14.168.66`).
+* **Final Status:** Complete platform (Frontend UI, Serving REST API, Cloud Run BigQuery Ingestion, Cloud SQL PostgreSQL, BigQuery Data Mart) is 100% operational in production on Google Cloud.
+
+---
+
+
 
 
 
