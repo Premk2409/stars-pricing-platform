@@ -41,7 +41,7 @@ spec:
                   key: db-password
                   optional: true
             - name: SPRING_DATASOURCE_URL
-              value: "jdbc:postgresql:///stars_pricing?cloudSqlInstance=stella-upm-proj:asia-south1:stars-pricing-db-pilot&socketFactory=com.google.cloud.sql.postgres.SocketFactory"
+              value: "jdbc:postgresql:///stars_pricing?cloudSqlInstance=stella-upm-proj:asia-south1:stars-pricing-postgres&socketFactory=com.google.cloud.sql.postgres.SocketFactory"
           resources:
             requests:
               cpu: "250m"

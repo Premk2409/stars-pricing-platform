@@ -11,4 +11,4 @@ data:
   BIGQUERY_MOCK_MODE: "false"
   INGESTION_SERVICE_URL: "http://stars-pricing-ingestion:8081"
   SPRING_DATASOURCE_USERNAME: "stars_app_user"
-  CLOUDSQL_INSTANCE: "stella-upm-proj:asia-south1:stars-pricing-db-pilot"
+  CLOUDSQL_INSTANCE: "stella-upm-proj:asia-south1:stars-pricing-postgres"
