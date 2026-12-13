@@ -218,5 +218,29 @@
 
 ---
 
+### Entry 009: 2026-12-13 — Workload Identity Federation (WIF) Verified & Container Push
+* **Author:** Gemini CLI Agent
+* **Scope:** Enterprise Keyless GCP CI/CD & Artifact Registry Deployment
+* **Actions Taken & Infrastructure Provisioned:**
+  1. **Configured Workload Identity Federation in `stella-upm-proj`**:
+     - Workload Identity Pool: `github-pool` (Resource: `projects/912904661812/locations/global/workloadIdentityPools/github-pool`).
+     - OIDC Provider: `github-provider` (`https://token.actions.githubusercontent.com`).
+     - Attribute Mappings: `google.subject=assertion.sub`, `attribute.repository=assertion.repository`, `attribute.repository_owner=assertion.repository_owner`.
+     - Attribute Condition (CEL Guardrail): `assertion.repository_owner == 'Premk2409'`.
+     - Service Account Impersonation Binding: Granted `roles/iam.workloadIdentityUser` on `sa-github-actions@stella-upm-proj.iam.gserviceaccount.com` to `principalSet://iam.googleapis.com/projects/912904661812/locations/global/workloadIdentityPools/github-pool/attribute.repository_owner/Premk2409`.
+  2. **Configured Workflows for Active Artifact Registry Region (`asia-south1`)**:
+     - Embedded WIF provider directly in `.github/workflows/ci-cd.yml` across `stars-pricing-api`, `stars-pricing-ui`, and `stars-pricing-ingestion`.
+     - Targeted active Docker repository: `asia-south1-docker.pkg.dev/stella-upm-proj/stars-pricing-repo`.
+  3. **Empirical Pipeline Verification (Run 49085420709)**:
+     - `Authenticate to Google Cloud (Workload Identity)`: SUCCESS (Keyless OIDC exchange verified).
+     - `Configure Docker for Artifact Registry`: SUCCESS.
+     - `Build and Push Docker Image`: SUCCESS! Pushed `asia-south1-docker.pkg.dev/stella-upm-proj/stars-pricing-repo/stars-pricing-api:latest`.
+  4. **Created Master Reference Guide**:
+     - Created `GCP_WIF_AND_DEPLOYMENT_GUIDE.md` documenting end-to-end architecture, exact commands, troubleshooting gotchas, and runbooks.
+* **Next Action**: Enable `run.googleapis.com` in `stella-upm-proj` and trigger final Cloud Run deployment.
+
+---
+
+
 
 
