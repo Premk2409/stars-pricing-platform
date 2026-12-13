@@ -1,0 +1,77 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: ksa-pricing-api
+  namespace: stars-pricing
+  annotations:
+    iam.gke.io/gcp-service-account: sa-stars-pricing-api@stella-upm-proj.iam.gserviceaccount.com
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: stars-pricing-api
+  namespace: stars-pricing
+  labels:
+    app: stars-pricing-api
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: stars-pricing-api
+  template:
+    metadata:
+      labels:
+        app: stars-pricing-api
+    spec:
+      serviceAccountName: ksa-pricing-api
+      containers:
+        - name: pricing-api
+          image: asia-south1-docker.pkg.dev/stella-upm-proj/stars-pricing-repo/stars-pricing-api:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: stars-pricing-config
+          env:
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: stars-pricing-secret
+                  key: db-password
+                  optional: true
+            - name: SPRING_DATASOURCE_URL
+              value: "jdbc:postgresql:///stars_pricing?cloudSqlInstance=stella-upm-proj:asia-south1:stars-pricing-db-pilot&socketFactory=com.google.cloud.sql.postgres.SocketFactory"
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "1000m"
+              memory: "1Gi"
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8080
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 15
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: stars-pricing-api
+  namespace: stars-pricing
+spec:
+  type: ClusterIP
+  ports:
+    - port: 8080
+      targetPort: 8080
+      name: http
+  selector:
+    app: stars-pricing-api
