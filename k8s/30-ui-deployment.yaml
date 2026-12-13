@@ -41,7 +41,7 @@ metadata:
   name: stars-pricing-ui
   namespace: stars-pricing
 spec:
-  type: ClusterIP
+  type: LoadBalancer
   ports:
     - port: 80
       targetPort: 80
