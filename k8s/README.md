@@ -30,13 +30,12 @@ kubectl create secret generic stars-pricing-secret \
 ### 3. Bind GKE Workload Identity (One-Time Cluster IAM)
 Allow GKE service accounts to impersonate GCP IAM service accounts:
 ```bash
-# API Service Account:
-gcloud iam service-accounts add-iam-policy-binding sa-stars-pricing-api@stella-upm-proj.iam.gserviceaccount.com \
+# Bind Workload Identity for API & Ingestion:
+gcloud iam service-accounts add-iam-policy-binding sa-stars-pricing@stella-upm-proj.iam.gserviceaccount.com \
   --role roles/iam.workloadIdentityUser \
   --member "serviceAccount:stella-upm-proj.svc.id.goog[stars-pricing/ksa-pricing-api]"
 
-# Ingestion Service Account:
-gcloud iam service-accounts add-iam-policy-binding sa-stars-pricing-pilot@stella-upm-proj.iam.gserviceaccount.com \
+gcloud iam service-accounts add-iam-policy-binding sa-stars-pricing@stella-upm-proj.iam.gserviceaccount.com \
   --role roles/iam.workloadIdentityUser \
   --member "serviceAccount:stella-upm-proj.svc.id.goog[stars-pricing/ksa-pricing-ingestion]"
 ```

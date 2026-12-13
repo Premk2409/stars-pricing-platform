@@ -4,7 +4,7 @@ metadata:
   name: ksa-pricing-api
   namespace: stars-pricing
   annotations:
-    iam.gke.io/gcp-service-account: sa-stars-pricing-api@stella-upm-proj.iam.gserviceaccount.com
+    iam.gke.io/gcp-service-account: sa-stars-pricing@stella-upm-proj.iam.gserviceaccount.com
 ---
 apiVersion: apps/v1
 kind: Deployment
