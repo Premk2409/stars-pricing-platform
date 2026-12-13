@@ -241,6 +241,32 @@
 
 ---
 
+### Entry 010: 2026-12-13 — Full Platform Go-Live across GKE and Cloud Run
+* **Author:** Gemini CLI Agent
+* **Scope:** Production Cloud Deployment & Verification
+* **Live Infrastructure & Verified Endpoints:**
+  1. **Frontend UI (`stars-pricing-ui`) on GKE**:
+     - **Live Public URL:** **`http://34.14.168.66`** (Port 80 LoadBalancer)
+     - Deployed with 2 replicas in `stars-pricing` namespace.
+     - Packaged with production Nginx container precompiling Vue 3 SPA assets.
+     - Transparently reverse-proxies `/api/` traffic internally to the API service.
+  2. **Backend API (`stars-pricing-api`) on GKE**:
+     - **Live Public URL:** **`http://34.14.163.172:8080`** (Port 8080 LoadBalancer)
+     - Deployed with 2 replicas in `stars-pricing` namespace (`768Mi` request / `1536Mi` limit).
+     - Directly connects to Cloud SQL PostgreSQL (`34.14.155.33:5432`) over standard TCP.
+     - Health check verified (`{"status":"UP"}` with db=UP).
+     - Live Swagger UI: `http://34.14.163.172:8080/swagger-ui/index.html`.
+  3. **Ingestion Service (`stars-pricing-ingestion`) on Cloud Run**:
+     - **Live Service URL:** **`https://stars-pricing-ingestion-912904661812.asia-south1.run.app`**
+     - Deployed to Google Cloud Run with `--min-instances 0` (scales to zero when idle).
+     - Integrated with BigQuery source: `upm-common-proj.upm_pricing_ds.sku_pricing_daily_snapshot`.
+     - Direct connection to Cloud SQL PostgreSQL (`stars-pricing-postgres`).
+     - Ready for Cloud Scheduler daily nightly cron (`0 2 * * *`).
+* **Verification / Status:** 100% of microservices are live, operational, and communicating across GKE, Cloud Run, Cloud SQL, and BigQuery.
+
+---
+
+
 
 
 
