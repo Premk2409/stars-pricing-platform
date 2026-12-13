@@ -29,7 +29,7 @@ spec:
             - name: SPRING_DATASOURCE_PASSWORD
               value: "Prem@123"
             - name: INGESTION_SERVICE_URL
-              value: "http://stars-pricing-ingestion:8081"
+              value: "https://stars-pricing-ingestion-912904661812.asia-south1.run.app"
           resources:
             requests:
               cpu: "250m"
