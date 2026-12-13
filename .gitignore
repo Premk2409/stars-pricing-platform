@@ -1,0 +1,16 @@
+# Root .gitignore for stars-pricing-platform
+.DS_Store
+.idea/
+.env
+*.log
+**/target/
+**/node_modules/
+**/dist/
+**/test-results/
+**/playwright-report/
+
+# Individual Microservice Repositories (tracked in their own repos)
+stars_pricing_api/
+stars_pricing_ui/
+stars_pricing_ingestion/
+stars_pricing_test/

@@ -1,0 +1,63 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: pricing-postgres
+    environment:
+      POSTGRES_DB: pricing_db
+      POSTGRES_USER: pricing_user
+      POSTGRES_PASSWORD: pricing_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./stars_pricing_api/src/main/resources/db/migration:/docker-entrypoint-initdb.d:ro
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pricing_user -d pricing_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  stars_pricing_api:
+    build:
+      context: ./stars_pricing_api
+      dockerfile: Dockerfile
+    container_name: stars-pricing-api
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/pricing_db
+      SPRING_DATASOURCE_USERNAME: pricing_user
+      SPRING_DATASOURCE_PASSWORD: pricing_password
+      SPRING_THREADS_VIRTUAL_ENABLED: "true"
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  stars_pricing_ui:
+    build:
+      context: ./stars_pricing_ui
+      dockerfile: Dockerfile
+    container_name: stars-pricing-ui
+    ports:
+      - "3000:80"
+    depends_on:
+      - stars_pricing_api
+
+  stars_pricing_ingestion:
+    build:
+      context: ./stars_pricing_ingestion
+      dockerfile: Dockerfile
+    container_name: stars-pricing-ingestion
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/pricing_db
+      SPRING_DATASOURCE_USERNAME: pricing_user
+      SPRING_DATASOURCE_PASSWORD: pricing_password
+      BIGQUERY_MOCK_MODE: "true"
+    ports:
+      - "8081:8081"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  pgdata:

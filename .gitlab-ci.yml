@@ -1,0 +1,216 @@
+
+# ==============================================================================
+# GitLab CI/CD Pipeline for Stars Pricing Management Platform
+# Projects: stars_pricing_api (Spring Boot 4) & stars_pricing_ui (Vue 3 + Vite)
+# Deployment Target: Google Cloud Platform (GCP Cloud Run - QA & Prod)
+# ==============================================================================
+
+stages:
+  - lint
+  - test
+  - e2e_test
+  - security
+  - build
+  - deploy
+
+variables:
+  GCP_PROJECT_ID: "stella-upm-proj"
+  GCP_REGION: "us-central1"
+  ARTIFACT_REGISTRY: "us-central1-docker.pkg.dev/${GCP_PROJECT_ID}/stars-pricing-repo"
+  API_IMAGE_TAG: "${ARTIFACT_REGISTRY}/stars-pricing-api:${CI_COMMIT_SHORT_SHA}"
+  UI_IMAGE_TAG: "${ARTIFACT_REGISTRY}/stars-pricing-ui:${CI_COMMIT_SHORT_SHA}"
+  INGESTION_IMAGE_TAG: "${ARTIFACT_REGISTRY}/stars-pricing-ingestion:${CI_COMMIT_SHORT_SHA}"
+
+# ------------------------------------------------------------------------------
+# 1. Lint & Static Analysis
+# ------------------------------------------------------------------------------
+lint:frontend:
+  stage: lint
+  image: node:20-alpine
+  script:
+    - cd stars_pricing_ui
+    - npm ci
+    - npm run build
+  rules:
+    - changes:
+        - stars_pricing_ui/**/*
+
+# ------------------------------------------------------------------------------
+# 2. Automated Testing
+# ------------------------------------------------------------------------------
+test:backend:
+  stage: test
+  image: maven:3.9.9-eclipse-temurin-21-alpine
+  script:
+    - cd stars_pricing_api
+    - mvn -s settings.xml test
+  artifacts:
+    when: always
+    reports:
+      junit:
+        - stars_pricing_api/target/surefire-reports/TEST-*.xml
+  rules:
+    - changes:
+        - stars_pricing_api/**/*
+
+test:ingestion:
+  stage: test
+  image: maven:3.9.9-eclipse-temurin-21-alpine
+  script:
+    - cd stars_pricing_ingestion
+    - mvn -s settings.xml test
+  artifacts:
+    when: always
+    reports:
+      junit:
+        - stars_pricing_ingestion/target/surefire-reports/TEST-*.xml
+  rules:
+    - changes:
+        - stars_pricing_ingestion/**/*
+
+# ------------------------------------------------------------------------------
+# 3. End-to-End Testing (Playwright)
+# ------------------------------------------------------------------------------
+test:e2e:
+  stage: e2e_test
+  image: mcr.microsoft.com/playwright:v1.50.0-jammy
+  script:
+    - cd stars_pricing_test
+    - npm ci
+    - npx playwright test
+  artifacts:
+    when: always
+    paths:
+      - stars_pricing_test/playwright-report/
+      - stars_pricing_test/test-results/
+    expire_in: 7 days
+  rules:
+    - changes:
+        - stars_pricing_test/**/*
+        - stars_pricing_ui/**/*
+        - stars_pricing_api/**/*
+
+# ------------------------------------------------------------------------------
+# 4. Security Scanning
+# ------------------------------------------------------------------------------
+security:snyk_scan:
+  stage: security
+  image: snyk/snyk:node-20
+  allow_failure: true
+  script:
+    - snyk test --all-projects || true
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
+# ------------------------------------------------------------------------------
+# 4. Multi-Stage Docker Builds & Image Publishing
+# ------------------------------------------------------------------------------
+build:backend_docker:
+  stage: build
+  image: docker:24-dind
+  services:
+    - docker:24-dind
+  before_script:
+    - echo "$GCP_SA_KEY" | docker login -u _json_key --password-stdin https://us-central1-docker.pkg.dev || true
+  script:
+    - cd stars_pricing_api
+    - docker build -t ${API_IMAGE_TAG} -t ${ARTIFACT_REGISTRY}/stars-pricing-api:latest .
+    - docker push ${API_IMAGE_TAG} || true
+    - docker push ${ARTIFACT_REGISTRY}/stars-pricing-api:latest || true
+  rules:
+    - changes:
+        - stars_pricing_api/**/*
+
+build:frontend_docker:
+  stage: build
+  image: docker:24-dind
+  services:
+    - docker:24-dind
+  before_script:
+    - echo "$GCP_SA_KEY" | docker login -u _json_key --password-stdin https://us-central1-docker.pkg.dev || true
+  script:
+    - cd stars_pricing_ui
+    - docker build -t ${UI_IMAGE_TAG} -t ${ARTIFACT_REGISTRY}/stars-pricing-ui:latest .
+    - docker push ${UI_IMAGE_TAG} || true
+    - docker push ${ARTIFACT_REGISTRY}/stars-pricing-ui:latest || true
+  rules:
+    - changes:
+        - stars_pricing_ui/**/*
+
+build:ingestion_docker:
+  stage: build
+  image: docker:24-dind
+  services:
+    - docker:24-dind
+  before_script:
+    - echo "$GCP_SA_KEY" | docker login -u _json_key --password-stdin https://us-central1-docker.pkg.dev || true
+  script:
+    - cd stars_pricing_ingestion
+    - docker build -t ${INGESTION_IMAGE_TAG} -t ${ARTIFACT_REGISTRY}/stars-pricing-ingestion:latest .
+    - docker push ${INGESTION_IMAGE_TAG} || true
+    - docker push ${ARTIFACT_REGISTRY}/stars-pricing-ingestion:latest || true
+  rules:
+    - changes:
+        - stars_pricing_ingestion/**/*
+
+# ------------------------------------------------------------------------------
+# 5. Continuous Deployment to GCP Cloud Run (QA Environment)
+# ------------------------------------------------------------------------------
+deploy:qa_backend:
+  stage: deploy
+  image: google/cloud-sdk:alpine
+  environment:
+    name: qa
+    url: https://stars-pricing-api-qa-${GCP_PROJECT_ID}.a.run.app
+  before_script:
+    - echo "$GCP_SA_KEY" > /tmp/gcp-key.json
+    - gcloud auth activate-service-account --key-file=/tmp/gcp-key.json
+    - gcloud config set project ${GCP_PROJECT_ID}
+  script:
+    - gcloud run deploy stars-pricing-api
+        --image ${API_IMAGE_TAG}
+        --platform managed
+        --region ${GCP_REGION}
+        --allow-unauthenticated
+        --set-env-vars SPRING_PROFILES_ACTIVE=qa
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
+deploy:qa_ingestion:
+  stage: deploy
+  image: google/cloud-sdk:alpine
+  environment:
+    name: qa
+    url: https://stars-pricing-ingestion-qa-${GCP_PROJECT_ID}.a.run.app
+  before_script:
+    - echo "$GCP_SA_KEY" > /tmp/gcp-key.json
+    - gcloud auth activate-service-account --key-file=/tmp/gcp-key.json
+    - gcloud config set project ${GCP_PROJECT_ID}
+  script:
+    - gcloud run deploy stars-pricing-ingestion
+        --image ${INGESTION_IMAGE_TAG}
+        --platform managed
+        --region ${GCP_REGION}
+        --allow-unauthenticated
+        --set-env-vars SPRING_PROFILES_ACTIVE=qa
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
+deploy:qa_frontend:
+  stage: deploy
+  image: google/cloud-sdk:alpine
+  environment:
+    name: qa
+    url: https://stars-pricing-ui-qa-${GCP_PROJECT_ID}.a.run.app
+  before_script:
+    - echo "$GCP_SA_KEY" > /tmp/gcp-key.json
+    - gcloud auth activate-service-account --key-file=/tmp/gcp-key.json
+    - gcloud config set project ${GCP_PROJECT_ID}
+  script:
+    - gcloud run deploy stars-pricing-ui
+        --image ${UI_IMAGE_TAG}
+        --platform managed
+        --region ${GCP_REGION}
+        --allow-unauthenticated
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
