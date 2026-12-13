@@ -25,42 +25,56 @@ spec:
     spec:
       serviceAccountName: ksa-pricing-api
       containers:
+        # Container 1: Spring Boot API
         - name: pricing-api
           image: asia-south1-docker.pkg.dev/stella-upm-proj/stars-pricing-repo/stars-pricing-api:latest
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
-          envFrom:
-            - configMapRef:
-                name: stars-pricing-config
           env:
-            - name: SPRING_DATASOURCE_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: stars-pricing-secret
-                  key: db-password
-                  optional: true
             - name: SPRING_DATASOURCE_URL
-              value: "jdbc:postgresql:///stars_pricing?cloudSqlInstance=stella-upm-proj:asia-south1:stars-pricing-postgres&socketFactory=com.google.cloud.sql.postgres.SocketFactory"
+              value: "jdbc:postgresql://127.0.0.1:5432/stars_pricing"
+            - name: SPRING_DATASOURCE_USERNAME
+              value: "stars_app_user"
+            - name: SPRING_DATASOURCE_PASSWORD
+              value: "Prem@123"
+            - name: INGESTION_SERVICE_URL
+              value: "http://stars-pricing-ingestion:8081"
           resources:
             requests:
               cpu: "250m"
-              memory: "512Mi"
+              memory: "768Mi"
             limits:
               cpu: "1000m"
-              memory: "1Gi"
+              memory: "1536Mi"
           readinessProbe:
             httpGet:
               path: /actuator/health
               port: 8080
-            initialDelaySeconds: 20
+            initialDelaySeconds: 25
             periodSeconds: 10
           livenessProbe:
             httpGet:
               path: /actuator/health
               port: 8080
-            initialDelaySeconds: 30
+            initialDelaySeconds: 35
             periodSeconds: 15
+
+        # Container 2: Cloud SQL Auth Proxy Sidecar (Translates local 127.0.0.1:5432 to Cloud SQL)
+        - name: cloud-sql-proxy
+          image: gcr.io/cloud-sql-connectors/cloud-sql-proxy:2.14.0
+          args:
+            - "--port=5432"
+            - "stella-upm-proj:asia-south1:stars-pricing-postgres"
+          securityContext:
+            runAsNonRoot: true
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "250m"
+              memory: "128Mi"
 ---
 apiVersion: v1
 kind: Service
