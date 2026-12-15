@@ -40,7 +40,7 @@ lint:frontend:
 # ------------------------------------------------------------------------------
 test:backend:
   stage: test
-  image: maven:3.9.9-eclipse-temurin-21-alpine
+  image: maven:3-eclipse-temurin-25
   script:
     - cd stars_pricing_api
     - mvn -s settings.xml test
@@ -55,7 +55,7 @@ test:backend:
 
 test:ingestion:
   stage: test
-  image: maven:3.9.9-eclipse-temurin-21-alpine
+  image: maven:3-eclipse-temurin-25
   script:
     - cd stars_pricing_ingestion
     - mvn -s settings.xml test

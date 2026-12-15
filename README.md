@@ -48,7 +48,7 @@ Our architecture uses a **Pull-Based BigQuery Ingestion Pipeline**. The upstream
                                           v
 +-----------------------------------------------------------------------------------+
 |                            API / BUSINESS LAYER                                   |
-|                      (Spring Boot 4 REST API - Java 21+)                          |
+|                      (Spring Boot 4.2.0 REST API - Java 25)                          |
 |  - Multi-tenant routing (/api/v1/tenants/{tenant}/...)                            |
 |  - 3-Tier Precedence Resolver (UPC > Colorway > Product > Base)                   |
 |  - Batch Price Resolution (/prices/resolve-batch)                                 |
@@ -103,8 +103,8 @@ Consolidates the legacy 9-table model into **4 core operational tables** indexed
 
 ---
 
-### 2.3 Backend Layer (Spring Boot 4 Microservice - Java 21+)
-* **Framework**: **Spring Boot 4** with **Spring Framework 7**, **Jakarta EE 11**, and **JPA 3.2**. Runs on **Java 21+** (leveraging virtual threads for high concurrency).
+### 2.3 Backend Layer (Spring Boot 4.2.0 Microservice - Java 25)
+* **Framework**: **Spring Boot 4.2.0** with **Spring Framework 7**, **Jakarta EE 11**, and **JPA 3.2**. Runs on **Java 25** (leveraging virtual threads for high concurrency).
 * **Multi-Tenancy**: Built-in tenant isolation supporting `'MCOM'` and `'BCOM'`.
 * **Resolution Precedence**:
   $$\text{UPC Specific} > \text{Colorway Inherited} > \text{Product Inherited} > \text{Base Ticket Price}$$
@@ -137,7 +137,7 @@ Consolidates the legacy 9-table model into **4 core operational tables** indexed
 
 ### 2.5 DevOps, Containerization & CI/CD
 * **Docker Containerization**:
-  - Multi-stage Dockerfile for **Spring Boot 4** (Eclipse Temurin Java 21 JRE, non-root user).
+  - Multi-stage Dockerfile for **Spring Boot 4.2.0** (Eclipse Temurin Java 25 JRE, non-root user).
   - Multi-stage Dockerfile for **Vue 3** (Node 20 build stage $\rightarrow$ unprivileged Nginx serving stage).
   - `docker-compose.yml` for unified local developer environment (PostgreSQL 16, Spring Boot API, Vue 3 SPA).
 * **GitLab CI/CD (`.gitlab-ci.yml`)**:
@@ -155,8 +155,8 @@ Consolidates the legacy 9-table model into **4 core operational tables** indexed
 | **`GEMINI.md`** | Operational AI assistant memory, coding rules, engineering standards, and confirmed decisions. |
 | **`PLAN.md`** | Phased delivery plan, sprint checklist, workstream dependencies, and decision log. |
 | **`TABLE_RELATIONS_AND_MIGRATION_DESIGN.md`** | Exhaustive data model, Oracle-to-PostgreSQL/BigQuery mapping, DDL, and REST migration blueprints. |
-| **`stars_pricing_api/`** | Spring Boot 4 REST API service (Java 21+). |
+| **`stars_pricing_api/`** | Spring Boot 4.2.0 REST API service (Java 25). |
 | **`stars_pricing_ui/`** | Vue 3 + Vite SPA frontend. |
 | **`stars_pricing_test/`** | Playwright TypeScript End-to-End (E2E) testing suite with POM. |
-| **`stars_pricing_ingestion/`** | Pull-based BigQuery Ingestion service (Java 21, Cloud Run). |
+| **`stars_pricing_ingestion/`** | Pull-based BigQuery Ingestion service (Java 25, Spring Boot 4.2.0, Cloud Run). |
 | **`GCP Pricing Data Platform Architecture-3.png`** | GCP cloud data platform architecture diagram. |

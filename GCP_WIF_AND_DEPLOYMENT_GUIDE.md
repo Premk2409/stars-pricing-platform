@@ -34,8 +34,8 @@ The platform is structured into 5 independent repositories under user **`Premk24
              ┌───────────────────────────┬───────────────┴───────────────┬───────────────────────────┐
              ▼                           ▼                               ▼                           ▼
 ┌─────────────────────────┐ ┌─────────────────────────┐ ┌─────────────────────────┐ ┌─────────────────────────┐
-│    stars-pricing-api    │ │    stars-pricing-ui     │ │ stars-pricing-ingestion │ │   stars-pricing-test    │
-│  Spring Boot 4 / Java 21│ │   Vue 3 / Vite / TS     │ │  Spring Boot 4 / BQ SDK │ │ Playwright / TypeScript │
+│ stars-pricing-api │ │ stars-pricing-ui │ │ stars-pricing-ingestion │ │ stars-pricing-test │
+│ Spring Boot 4.2 / Java 25│ │ Vue 3 / Vite / TS │ │ Spring Boot 4.2 / Java 25│ │ Playwright / TypeScript │
 │  Cloud SQL PostgreSQL   │ │  PrimeVue + CSG Tokens  │ │ Pull-based BQ Ingestion │ │  End-to-End Test Suite  │
 └─────────────────────────┘ └─────────────────────────┘ └─────────────────────────┘ └─────────────────────────┘
 ```
@@ -43,7 +43,7 @@ The platform is structured into 5 independent repositories under user **`Premk24
 ### Repository Details
 1. **`Premk2409/stars-pricing-api`**
    - **URL:** [https://github.com/Premk2409/stars-pricing-api](https://github.com/Premk2409/stars-pricing-api)
-   - **Tech:** Java 21 LTS, Spring Boot 3.4.3, Spring Data JPA, Flyway PostgreSQL migrations, Virtual Threads.
+   - **Tech:** Java 25, Spring Boot 4.2.0, Spring Data JPA, Flyway PostgreSQL migrations, Virtual Threads.
    - **Role:** Operational price serving REST API, 3-tier precedence resolver, and centralized ingestion controller.
 2. **`Premk2409/stars-pricing-ui`**
    - **URL:** [https://github.com/Premk2409/stars-pricing-ui](https://github.com/Premk2409/stars-pricing-ui)

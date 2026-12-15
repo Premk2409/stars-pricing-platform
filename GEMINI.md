@@ -43,7 +43,7 @@ The UI should communicate pricing clearly. Users should not need to understand s
 | Daily scheduling | Cloud Scheduler (triggers nightly pull) |
 | Optional event updates | Pub/Sub (NOT required for nightly batch pull; reserved for future near-real-time event streaming) |
 | Operational database | Cloud SQL for PostgreSQL (4 core serving tables) |
-| Backend | Java 21+ / Spring Boot 4 (Spring Framework 7, Jakarta EE 11 / JPA 3.2) |
+| Backend | Java 25 / Spring Boot 4.2.0 (Spring Framework 7, Jakarta EE 11 / JPA 3.2) |
 | Frontend | Vue.js 3 (Vite) with Atomic UI (`@atomic-ui/*`), PrimeVue, and CSG tokens |
 | E2E Testing | Playwright (TypeScript) Page Object Model (POM) suite (`stars_pricing_test`) |
 | Containerization | Docker (Multi-stage Dockerfiles for backend and frontend; `docker-compose` for local stack) |
@@ -324,7 +324,7 @@ Suggested fields:
 
 ## 6. Backend/API direction
 
-Spring Boot 4 (Java 21+, Spring Framework 7, Jakarta EE 11 / JPA 3.2) is the API layer. It reads PostgreSQL and returns UI-ready DTOs. Keep database entities separate from API response DTOs.
+Spring Boot 4.2.0 (Java 25, Spring Framework 7, Jakarta EE 11 / JPA 3.2) is the API layer. It reads PostgreSQL and returns UI-ready DTOs. Keep database entities separate from API response DTOs.
 
 ### REST Endpoints (Multi-Tenant)
 

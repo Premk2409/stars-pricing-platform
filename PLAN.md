@@ -213,7 +213,7 @@ Nightly Cloud Scheduler job pulls source changes from BigQuery views, updates Po
 
 ---
 
-## 8. Phase 5 — Spring Boot 4 APIs (Java 21+)
+## 8. Phase 5 — Spring Boot 4.2.0 APIs (Java 25)
 
 ### Core API endpoints (per `TABLE_RELATIONS_AND_MIGRATION_DESIGN.md`)
 
@@ -342,8 +342,8 @@ xyz-pricing/
 ├── IMPLEMENTATION_LOG.md          # Chronological memory journal of implementations
 ├── PLAN.md                        # Phased implementation roadmap
 ├── README.md                      # Architecture blueprint & documentation map
-├── stars_pricing_api/             # Spring Boot 4 REST Microservice (Java 21+)
-│   ├── Dockerfile                 # Multi-stage Java 21 build
+├── stars_pricing_api/             # Spring Boot 4.2.0 REST Microservice (Java 25)
+│   ├── Dockerfile                 # Multi-stage Java 25 build
 │   ├── pom.xml
 │   └── src/
 │       ├── main/
@@ -365,8 +365,8 @@ xyz-pricing/
 │   ├── package.json
 │   ├── playwright.config.ts
 │   └── tests/e2e/
-└── stars_pricing_ingestion/       # Cloud Run BigQuery Ingestion Service (Java 21)
-    ├── Dockerfile
+└── stars_pricing_ingestion/       # Cloud Run BigQuery Ingestion Service (Java 25)
+    ├── Dockerfile                 # Multi-stage Java 25 build
     ├── pom.xml
     └── src/
 ```
@@ -414,7 +414,7 @@ Record confirmed decisions here with date, owner, and rationale.
 | Confirmed | BigQuery is the analytical pricing event store (`stars_pricing.pricing_events_ledger`) | Confirmed | Auditability & enterprise event history |
 | Confirmed | PostgreSQL is the operational serving database (4 core tables) | Confirmed | Sub-10ms UI REST API latencies |
 | Confirmed | Multi-tenancy support for `'MCOM'` and `'BCOM'` | Confirmed | Core table schema & API routes |
-| Confirmed | Spring Boot 4 (Java 21+) provides multi-tenant REST APIs | Confirmed | Backend service layer (Spring Framework 7, Jakarta EE 11) |
+| Confirmed | Spring Boot 4.2.0 (Java 25) provides multi-tenant REST APIs | Confirmed | Backend service layer (Spring Framework 7, Jakarta EE 11) |
 | Confirmed | Vue.js 3 (Vite) + Atomic UI (`@atomic-ui/*`) / PrimeVue + CSG styling | Confirmed | Standard SPA; Nuxt and macys-cli not required |
 | Confirmed | Containerization: Docker (multi-stage builds, docker-compose) | Confirmed | Standardized container artifacts & local dev stack |
 | Confirmed | CI/CD: GitLab CI/CD (`.gitlab-ci.yml`) | Confirmed | Automated lint, test, security, build, and GCP Cloud Run deploy |
