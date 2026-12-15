@@ -14,3 +14,12 @@ stars_pricing_api/
 stars_pricing_ui/
 stars_pricing_ingestion/
 stars_pricing_test/
+GCP Pricing Data Platform Architecture-3.png
+GEMINI.md
+PLAN.md
+PIM_PRICING_BQ_PILOT_DESIGN.md
+TABLE_RELATIONS_AND_MIGRATION_DESIGN.md
+DEVOPS_PILOT_INFRASTRUCTURE.md
+docker-compose.yml
+IMPLEMENTATION_LOG.md
+README.md
